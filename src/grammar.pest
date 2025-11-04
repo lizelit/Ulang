@@ -1,0 +1,51 @@
+WHITESPACE = _{ " " | NEWLINE | "\t"}
+COMMENT = _{ "//" ~ (!NEWLINE ~ ANY)* ~ NEWLINE }
+
+expression = { comparison }
+comparison = { additive ~ ( (EQ | NEQ | LT | GT | LE | GE) ~ additive )* }
+additive   = { term ~ ( (PLUS | MINUS) ~ term )* }
+term       = { factor ~ ( (TIMES | DIVIDE) ~ factor )* }
+factor     = { number | "(" ~ expression ~ ")" | identifier | string_literal}
+
+
+number = @{ ASCII_DIGIT+ }
+PLUS   = { "+" }
+MINUS  = { "-" }
+TIMES  = { "*" }
+DIVIDE = { "/" }
+
+identifier = @{ ASCII_ALPHA ~ (ASCII_ALPHA | ASCII_DIGIT)* }
+ASSIGN = { "=" }
+
+PRINT_KEYWORD = { "puts" }
+IF_KEYWORD    = { "if" }
+ELSE_KEYWORD  = { "else" }
+WHILE_KEYWORD = { "while" }
+
+string_literal = @{ "\"" ~ (!("\"" | NEWLINE) ~ ANY)* ~ "\"" }
+
+EQ   = { "==" }
+NEQ  = { "!=" }
+LT   = { "<" }
+GT   = { ">" }
+LE   = { "<=" }
+GE   = { ">=" }
+
+
+statement = { expression_statement | assignment_statement | print_statement | block_statement | if_statement | while_statement}
+
+expression_statement = {expression ~ ";"}
+
+assignment_statement = {identifier ~ ASSIGN ~ expression ~ ";"}
+
+print_statement = {PRINT_KEYWORD ~ expression ~ ";"}
+
+block_statement = { "{" ~ statement* ~ "}" }
+
+if_statement = {
+    IF_KEYWORD ~ "(" ~ expression ~ ")" ~ block_statement ~ (ELSE_KEYWORD ~ block_statement)?
+}
+
+while_statement = { WHILE_KEYWORD ~ "(" ~ expression ~ ")" ~ block_statement }
+
+program = {statement* ~ EOI }
